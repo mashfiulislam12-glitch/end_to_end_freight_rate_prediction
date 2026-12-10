@@ -1,0 +1,13 @@
+pandas
+numpy
+scipy
+scikit-learn
+xgboost
+lightgbm
+matplotlib
+seaborn
+joblib
+dvc
+mlflow
+psycopg2-binary
+-e .

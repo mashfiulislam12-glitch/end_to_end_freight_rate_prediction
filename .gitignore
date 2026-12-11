@@ -224,3 +224,9 @@ __marimo__/
 
 
 notebook/data.csv
+
+.DS_Store
+
+validation_predictions_template.csv
+
+notebook/raw_data.csv

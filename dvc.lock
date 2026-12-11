@@ -1,0 +1,30 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python3 src/components/data_ingestion.py
+    deps:
+    - path: src/components/data_ingestion.py
+      hash: md5
+      md5: ee298c6478dbc5d0facbc7c895595076
+      size: 2529
+    - path: src/entity/config_entity.py
+      hash: md5
+      md5: 3f125a45273ae7e38655f2bfb158a47b
+      size: 533
+    - path: src/utils/sql_connection.py
+      hash: md5
+      md5: 538bdeb2f351901c0929ad22519f7f86
+      size: 858
+    outs:
+    - path: artifact/data_ingestion/feature_store/data.csv
+      hash: md5
+      md5: 2d960d243be2400b6884fb1f8db33e39
+      size: 5962834
+    - path: artifact/data_ingestion/ingested/test_data.csv
+      hash: md5
+      md5: b9673ef7bfb9bd7871a5f84cdb241338
+      size: 1192368
+    - path: artifact/data_ingestion/ingested/train_data.csv
+      hash: md5
+      md5: 26e4147e81d9c84e4a0692bc513858f9
+      size: 4770607

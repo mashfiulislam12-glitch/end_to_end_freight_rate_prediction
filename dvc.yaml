@@ -1,0 +1,13 @@
+stages:
+  data_ingestion:
+    cmd: python3 src/components/data_ingestion.py
+
+    deps:
+      - src/components/data_ingestion.py
+      - src/entity/config_entity.py
+      - src/utils/sql_connection.py
+
+    outs:
+      - artifact/data_ingestion/feature_store/data.csv
+      - artifact/data_ingestion/ingested/train_data.csv
+      - artifact/data_ingestion/ingested/test_data.csv

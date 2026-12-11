@@ -10,4 +10,6 @@ joblib
 dvc
 mlflow
 psycopg2-binary
+catboost
+xgboost
 -e .

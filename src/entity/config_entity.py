@@ -32,3 +32,4 @@ class DATA_TRANSFORMATION_CONFIG:
 class MODEL_TRAINING_CONFIG:
     model_training_dir:str=os.path.join(ARTIFACT_DIR,'model_train')
     model_trainer_obj_file_path=os.path.join(model_training_dir,'model_trainer.pkl')
+    model_metrics_file_path=os.path.join(model_training_dir,'model_metrics.json')

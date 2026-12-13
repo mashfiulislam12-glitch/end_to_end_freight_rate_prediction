@@ -34,6 +34,8 @@ stages:
     deps:
      - src/components/data_transformation.py
      - artifact/data_ingestion/ingested/train_data.csv
+     - artifact/data_ingestion/ingested/test_data.csv
+     - artifact/data_validation/drift_report.yaml
      - src/components/data_validation.py
      - src/entity/artifact_entity.py
      - src/entity/config_entity.py
@@ -46,3 +48,19 @@ stages:
             cache: false
      - artifact/data_transformation/transformed_data/trans_train.npy
      - artifact/data_transformation/transformed_data/trans_test.npy
+
+  model_trainer:
+    cmd: python3 src/components/model_trainer.py
+
+    deps:
+     - src/components/model_trainer.py
+     - src/entity/artifact_entity.py
+     - src/entity/config_entity.py
+     - src/constants/__init__.py
+     - src/utils/main_utils.py
+     - artifact/data_transformation/transformed_data/trans_train.npy
+     - artifact/data_transformation/transformed_data/trans_test.npy
+
+    outs:
+     - artifact/model_train/model_trainer.pkl
+     - artifact/model_train/model_metrics.json

@@ -20,3 +20,4 @@ class DATA_TRANSFORMATION_ARTIFACT:
 @dataclass
 class MODEL_TRAINING_ARTIFACT:
     model_trainer_obj_file_path:str
+    model_metrics_file_path:str

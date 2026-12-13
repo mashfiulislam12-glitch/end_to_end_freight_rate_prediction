@@ -49,13 +49,12 @@ def save_numpy_array_file(file_path:str,nparray:np.array):
     except Exception as e:
         raise CustomException (e,sys)
 
+# read numpy file
+def read_numpy_file(file_path:str):
+    try:
+        with open(file_path,'rb') as file:
+            return np.load(file)
+    except Exception as e:
+        raise CustomException(e,sys)
 
-# obj to date and drop columns
-def date_change(X,drop_cols):
-    X=X.copy()
-    X['date']=pd.to_datetime(X['date'])
-    d=pd.to_datetime(X['date'])
-    X['day']=d.dt.day
-    X['month']=d.dt.month
-    X['dayofweek']=d.dt.day_of_week
-    return X.drop([drop_cols],axis=1,errors='ignore')
+    

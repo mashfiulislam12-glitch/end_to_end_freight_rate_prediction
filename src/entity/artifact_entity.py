@@ -14,3 +14,9 @@ class DATA_VALIDATION_ARTIFACT:
 @dataclass
 class DATA_TRANSFORMATION_ARTIFACT:
     transformed_obj_file_path:str
+    trans_train_data_file_path:str
+    trans_test_data_file_path:str
+
+@dataclass
+class MODEL_TRAINING_ARTIFACT:
+    model_trainer_obj_file_path:str

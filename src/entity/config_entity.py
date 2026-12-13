@@ -22,6 +22,13 @@ class DATA_VALIDATION_CONFIG:
 @dataclass
 class DATA_TRANSFORMATION_CONFIG:
     data_transformation_dir:str=os.path.join(ARTIFACT_DIR,'data_transformation')
-    data_transformer_obj_file_path:str=os.path.join(data_transformation_dir,'transformer.pkl')
+    data_transformer_obj_dir:str=os.path.join(data_transformation_dir,'transformer')
+    data_transformer_obj_file_path:str=os.path.join(data_transformer_obj_dir,'transformer.pkl')
+    transformed_data_dir:str=os.path.join(data_transformation_dir,'transformed_data')
+    trans_train_data_file_path=os.path.join(transformed_data_dir,'trans_train.npy')
+    trans_test_data_file_path=os.path.join(transformed_data_dir,'trans_test.npy')
 
-    
+@dataclass
+class MODEL_TRAINING_CONFIG:
+    model_training_dir:str=os.path.join(ARTIFACT_DIR,'model_train')
+    model_trainer_obj_file_path=os.path.join(model_training_dir,'model_trainer.pkl')

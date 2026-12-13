@@ -19,6 +19,7 @@ class DataTransformation:
                  data_transformation_config:DATA_TRANSFORMATION_CONFIG):
         self.data_transformation_config=data_transformation_config
         self.data_ingestion_artifact=data_ingestion_artifact
+
     def get_transformer_obj(self):
         try:
             schema=read_yaml_file(SCHEMA_PATH)
@@ -46,7 +47,7 @@ class DataTransformation:
             ohe_pipe=Pipeline(
                 steps=[
                     ('imputer',SimpleImputer(strategy='most_frequent')),
-                    ('ohe',OneHotEncoder(handle_unknown='ignore'))
+                    ('ohe',OneHotEncoder(handle_unknown='ignore',sparse_output=False))
                 ]
             )
         
@@ -67,16 +68,38 @@ class DataTransformation:
         try:
             train_data=read_csv_data(self.data_ingestion_artifact.
                                     train_file_path)
+            test_data=read_csv_data(self.data_ingestion_artifact.
+                                    test_file_path)
+            X_train=train_data.drop(columns=TARGET_COLUMN)
+            y_train=train_data[TARGET_COLUMN]
+            y_train_arr=np.array(y_train)
+
+            X_test=test_data.drop(columns=TARGET_COLUMN)
+            y_test=test_data[TARGET_COLUMN]
+            y_test_arr=np.array(y_test)
+
 
             preprocessor=self.get_transformer_obj()
-            preprocessor.fit(train_data)
+            X_train_arr=preprocessor.fit_transform(X_train)
+            X_test_arr=preprocessor.transform(X_test)
+
+            train_array=np.c_[X_train_arr,y_train_arr]
+            test_array=np.c_[X_test_arr,y_test_arr]
+
+            trans_train_file_path=self.data_transformation_config.trans_train_data_file_path
+            save_numpy_array_file(trans_train_file_path,train_array)
+
+            trans_test_file_path=self.data_transformation_config.trans_test_data_file_path
+            save_numpy_array_file(trans_test_file_path,test_array)
 
             obj_file_path=self.data_transformation_config.data_transformer_obj_file_path
 
             save_obj(obj_file_path=obj_file_path,obj=preprocessor)
 
             data_transformation_artifact=DATA_TRANSFORMATION_ARTIFACT(
-                obj_file_path
+            transformed_obj_file_path=obj_file_path,
+            trans_train_data_file_path=trans_train_file_path,
+            trans_test_data_file_path=trans_test_file_path
             )
 
             logging.info('transformer object saved')

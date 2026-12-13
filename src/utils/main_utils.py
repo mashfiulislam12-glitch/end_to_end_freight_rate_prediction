@@ -41,10 +41,10 @@ def save_obj(obj_file_path:str,obj:object)->None:
 
 
 # save numpy files
-def save_nump_array_file(file_path:str,nparray:np.array):
+def save_numpy_array_file(file_path:str,nparray:np.array):
     try:
         os.makedirs(os.path.dirname(file_path),exist_ok=True)
-        with(file_path,'wb') as file:
+        with open(file_path,'wb') as file:
             np.save(file,nparray)
     except Exception as e:
         raise CustomException (e,sys)

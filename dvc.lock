@@ -9,8 +9,8 @@ stages:
       size: 2529
     - path: src/entity/config_entity.py
       hash: md5
-      md5: 3f125a45273ae7e38655f2bfb158a47b
-      size: 533
+      md5: 753fa277884d561dc3490f0ddd96a3c9
+      size: 961
     - path: src/utils/sql_connection.py
       hash: md5
       md5: 538bdeb2f351901c0929ad22519f7f86
@@ -28,3 +28,83 @@ stages:
       hash: md5
       md5: 26e4147e81d9c84e4a0692bc513858f9
       size: 4770607
+  data_validation:
+    cmd: python3 src/components/data_validation.py
+    deps:
+    - path: artifact/data_ingestion/ingested/test_data.csv
+      hash: md5
+      md5: b9673ef7bfb9bd7871a5f84cdb241338
+      size: 1192368
+    - path: artifact/data_ingestion/ingested/train_data.csv
+      hash: md5
+      md5: 26e4147e81d9c84e4a0692bc513858f9
+      size: 4770607
+    - path: config/schema.yaml
+      hash: md5
+      md5: b19266af17cbd2f040b265a78efc74b3
+      size: 913
+    - path: src/components/data_validation.py
+      hash: md5
+      md5: 74e765234dbde878bc0ed80a63e6e2e4
+      size: 5435
+    - path: src/constants/__init__.py
+      hash: md5
+      md5: d7b9e6aa3a6e13a886b1963d339ed579
+      size: 200
+    - path: src/entity/artifact_entity.py
+      hash: md5
+      md5: 460c2504a16f71bd4cc8ba00e01c6f9e
+      size: 323
+    - path: src/entity/config_entity.py
+      hash: md5
+      md5: 753fa277884d561dc3490f0ddd96a3c9
+      size: 961
+    - path: src/utils/main_utils.py
+      hash: md5
+      md5: 4a52c3f1d569b882c3b0dc87089528e2
+      size: 1587
+    outs:
+    - path: artifact/data_validation/drift_report.yaml
+      hash: md5
+      md5: 941f6f7d7e6d8590b6c2bbe2621ec0c4
+      size: 5492
+  data_transformation:
+    cmd: python3 src/components/data_transformation.py
+    deps:
+    - path: artifact/data_ingestion/ingested/train_data.csv
+      hash: md5
+      md5: 26e4147e81d9c84e4a0692bc513858f9
+      size: 4770607
+    - path: config/schema.yaml
+      hash: md5
+      md5: b19266af17cbd2f040b265a78efc74b3
+      size: 913
+    - path: src/components/data_transformation.py
+      hash: md5
+      md5: 94542b5773afab48cde969eeb8241a67
+      size: 3493
+    - path: src/components/data_validation.py
+      hash: md5
+      md5: 74e765234dbde878bc0ed80a63e6e2e4
+      size: 5435
+    - path: src/constants/__init__.py
+      hash: md5
+      md5: d7b9e6aa3a6e13a886b1963d339ed579
+      size: 200
+    - path: src/entity/artifact_entity.py
+      hash: md5
+      md5: 460c2504a16f71bd4cc8ba00e01c6f9e
+      size: 323
+    - path: src/entity/config_entity.py
+      hash: md5
+      md5: 753fa277884d561dc3490f0ddd96a3c9
+      size: 961
+    - path: src/utils/main_utils.py
+      hash: md5
+      md5: 221b38b7e4d763511d12f3009d92c3a5
+      size: 1615
+    outs:
+    - path: artifact/data_transformation/transformer.pkl
+      hash: md5
+      md5: b03da0ba0af261fbb530ce510e300f8b
+      size: 5044

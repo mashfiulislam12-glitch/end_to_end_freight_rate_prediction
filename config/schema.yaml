@@ -1,0 +1,59 @@
+columns:
+  - load_id: category
+  - pickup: category
+  - delivery: category
+  - pickup_lat: float
+  - pickup_lon: float
+  - delivery_lat: float
+  - delivery_lon: float
+  - distance: float
+  - equipment: category
+  - weight: float
+  - date: category
+  - market_index: float
+  - quote_signal: float
+  - posted_rate: float
+
+only_columns:
+  - pickup_lat
+  - pickup_lon
+  - delivery_lat
+  - delivery_lon
+  - distance
+  - weight
+  - market_index
+  - quote_signal
+  - posted_rate
+  - load_id
+  - pickup
+  - delivery
+  - equipment
+  - date
+
+drop_columns:
+  - load_id
+  - date
+
+# For data transformation (assuming posted_rate is your target column)
+num_features:
+  - pickup_lat
+  - pickup_lon
+  - delivery_lat
+  - delivery_lon
+  - distance
+  - weight
+  - market_index
+  - quote_signal
+
+or_columns:
+  - equipment
+
+oh_columns:
+  - pickup
+  - delivery
+ord_categories:
+  - Dry van
+  - Reefer
+  - Flatbed
+
+transform_columns: []

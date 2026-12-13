@@ -1,0 +1,97 @@
+import os
+import sys
+from src.entity.config_entity import *
+from src.entity.artifact_entity import *
+from src.exception import CustomException
+from src.logger import logging
+from src.utils.main_utils import *
+from src.constants import *
+from sklearn.preprocessing import OneHotEncoder,OrdinalEncoder,FunctionTransformer,StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.compose import ColumnTransformer 
+from sklearn.pipeline import Pipeline
+
+
+
+
+class DataTransformation:
+    def __init__(self,data_ingestion_artifact:DATA_INGESTION_ARTIFACT,
+                 data_transformation_config:DATA_TRANSFORMATION_CONFIG):
+        self.data_transformation_config=data_transformation_config
+        self.data_ingestion_artifact=data_ingestion_artifact
+    def get_transformer_obj(self):
+        try:
+            schema=read_yaml_file(SCHEMA_PATH)
+            num_columns=schema['num_features']
+            or_columns=schema['or_columns']
+            oh_columns=schema['oh_columns']
+            ord_categories=[schema['ord_categories']]
+
+            num_pipe=Pipeline(
+                steps=[
+                    ('imputer',SimpleImputer(strategy='median')),
+                    ('scaler',StandardScaler())
+                ]
+            )
+
+            ord_pipe=Pipeline(
+                steps=[
+                    ('imputer',SimpleImputer(strategy='most_frequent')),
+                    ('encode',OrdinalEncoder(categories=ord_categories,
+                                            handle_unknown='use_encoded_value',
+                                            unknown_value=-1))
+                ]
+            )
+
+            ohe_pipe=Pipeline(
+                steps=[
+                    ('imputer',SimpleImputer(strategy='most_frequent')),
+                    ('ohe',OneHotEncoder(handle_unknown='ignore'))
+                ]
+            )
+        
+            preprocessor=ColumnTransformer(
+                transformers=[
+                    ('num_trans',num_pipe,num_columns),
+                    ('ore_trans',ord_pipe,or_columns),
+                    ('ohe_trans',ohe_pipe,oh_columns)
+                ]
+            )
+
+            logging.info('preprocessor object created')
+
+            return preprocessor
+        except Exception as e:
+            raise CustomException(e,sys)
+    def initiate_data_transformation(self)->DATA_TRANSFORMATION_ARTIFACT:
+        try:
+            train_data=read_csv_data(self.data_ingestion_artifact.
+                                    train_file_path)
+
+            preprocessor=self.get_transformer_obj()
+            preprocessor.fit(train_data)
+
+            obj_file_path=self.data_transformation_config.data_transformer_obj_file_path
+
+            save_obj(obj_file_path=obj_file_path,obj=preprocessor)
+
+            data_transformation_artifact=DATA_TRANSFORMATION_ARTIFACT(
+                obj_file_path
+            )
+
+            logging.info('transformer object saved')
+            return data_transformation_artifact
+
+        except Exception as e:
+            raise CustomException(e,sys)
+if __name__=='__main__':
+    ingestion_config=DATA_INGESTION_CONFIG()
+    ingestion_artifact=DATA_INGESTION_ARTIFACT(ingestion_config.train_data_file_path,
+                                               ingestion_config.test_data_file_path)
+    transform=DataTransformation(
+        data_ingestion_artifact=ingestion_artifact,
+        data_transformation_config=DATA_TRANSFORMATION_CONFIG()
+    )
+
+    transform.initiate_data_transformation()
+    

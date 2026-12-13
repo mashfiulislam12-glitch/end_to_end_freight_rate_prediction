@@ -11,3 +11,37 @@ stages:
       - artifact/data_ingestion/feature_store/data.csv
       - artifact/data_ingestion/ingested/train_data.csv
       - artifact/data_ingestion/ingested/test_data.csv
+
+  data_validation:
+    cmd: python3 src/components/data_validation.py
+
+    deps:
+      - src/components/data_validation.py
+      - config/schema.yaml
+      - artifact/data_ingestion/ingested/train_data.csv
+      - artifact/data_ingestion/ingested/test_data.csv
+      - src/entity/artifact_entity.py
+      - src/entity/config_entity.py
+      - src/constants/__init__.py
+      - src/utils/main_utils.py
+
+    outs:
+     - artifact/data_validation/drift_report.yaml
+
+  data_transformation:
+    cmd: python3 src/components/data_transformation.py
+
+    deps:
+     - src/components/data_transformation.py
+     - artifact/data_ingestion/ingested/train_data.csv
+     - src/components/data_validation.py
+     - src/entity/artifact_entity.py
+     - src/entity/config_entity.py
+     - src/constants/__init__.py
+     - src/utils/main_utils.py
+     - config/schema.yaml
+      
+    outs:
+     - artifact/data_transformation/transformer.pkl:
+            cache: false
+     

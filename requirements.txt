@@ -12,4 +12,6 @@ mlflow
 psycopg2-binary
 catboost
 xgboost
+evidently
+dill
 -e .

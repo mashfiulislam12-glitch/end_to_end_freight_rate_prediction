@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Freight Rate Estimator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172d31;
+      --muted: #65777a;
+      --line: #dce5e2;
+      --paper: #ffffff;
+      --canvas: #f3f7f5;
+      --teal: #087e79;
+      --teal-dark: #06635f;
+      --mint: #e3f4ef;
+      --warning: #a94731;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(1060px, calc(100% - 36px)); margin: 0 auto; padding: 34px 0 56px; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--teal); color: white; font-size: 19px; }
+    .api-status { color: var(--muted); font-size: 13px; }
+    .hero { margin: 0 0 24px; }
+    .eyebrow { color: var(--teal-dark); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 800; }
+    h1 { margin: 8px 0; font-size: clamp(30px, 5vw, 44px); letter-spacing: -.055em; line-height: 1.08; }
+    .intro { color: var(--muted); margin: 0; max-width: 620px; line-height: 1.6; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .8fr); gap: 20px; align-items: start; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 8px 28px #153c3210; }
+    form { padding: 24px; }
+    .section-title { margin: 0 0 17px; font-size: 15px; letter-spacing: -.02em; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.wide { grid-column: 1 / -1; }
+    label { font-size: 12px; color: #405458; font-weight: 700; }
+    input, select { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); padding: 0 12px; font: inherit; font-size: 14px; outline: none; }
+    input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px #087e791c; }
+    .hint { color: var(--muted); font-size: 11px; margin-top: -3px; }
+    button { display: flex; justify-content: center; align-items: center; gap: 9px; width: 100%; min-height: 48px; margin-top: 20px; border: 0; border-radius: 11px; background: var(--teal); color: white; font: inherit; font-weight: 750; cursor: pointer; transition: background .15s, transform .15s; }
+    button:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    button:disabled { opacity: .65; cursor: wait; transform: none; }
+    .side { padding: 22px; }
+    .result-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .result-value { margin: 10px 0 5px; font-size: clamp(32px, 5vw, 42px); letter-spacing: -.05em; font-weight: 800; }
+    .result-copy { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .result-box { margin-top: 20px; padding: 15px; border-radius: 12px; background: var(--mint); color: #245b53; font-size: 12px; line-height: 1.55; }
+    .message { min-height: 20px; margin: 14px 0 0; color: var(--warning); font-size: 13px; line-height: 1.45; }
+    .message.success { color: var(--teal-dark); }
+    footer { margin-top: 20px; color: var(--muted); font-size: 11px; text-align: center; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { order: -1; }
+      .result-value { font-size: 34px; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 24px, 1060px); padding-top: 20px; }
+      .fields { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      form { padding: 18px; }
+      .api-status { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>Freightwise</span></div>
+      <div class="api-status">Freight rate prediction</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Rate planning</div>
+      <h1>Estimate a freight rate.</h1>
+      <p class="intro">Enter the shipment and market details to get a model-based rate estimate.</p>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <form id="prediction-form">
+          <h2 class="section-title">Shipment details</h2>
+          <div class="fields">
+            <div class="field">
+              <label for="load_id">Load ID</label>
+              <input id="load_id" name="load_id" value="NEW-LOAD" required>
+            </div>
+            <div class="field">
+              <label for="date">Pickup date</label>
+              <input id="date" name="date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="pickup">Pickup city</label>
+              <input id="pickup" name="pickup" placeholder="e.g. Lexington" required>
+            </div>
+            <div class="field">
+              <label for="delivery">Delivery city</label>
+              <input id="delivery" name="delivery" placeholder="e.g. Fort Wayne" required>
+            </div>
+            <div class="field">
+              <label for="pickup_lat">Pickup latitude</label>
+              <input id="pickup_lat" name="pickup_lat" type="number" step="any" placeholder="38.0406" required>
+            </div>
+            <div class="field">
+              <label for="pickup_lon">Pickup longitude</label>
+              <input id="pickup_lon" name="pickup_lon" type="number" step="any" placeholder="-84.5037" required>
+            </div>
+            <div class="field">
+              <label for="delivery_lat">Delivery latitude</label>
+              <input id="delivery_lat" name="delivery_lat" type="number" step="any" placeholder="41.0793" required>
+            </div>
+            <div class="field">
+              <label for="delivery_lon">Delivery longitude</label>
+              <input id="delivery_lon" name="delivery_lon" type="number" step="any" placeholder="-85.1394" required>
+            </div>
+            <div class="field">
+              <label for="distance">Distance (miles)</label>
+              <input id="distance" name="distance" type="number" min="0" step="any" placeholder="360" required>
+            </div>
+            <div class="field">
+              <label for="equipment">Equipment</label>
+              <select id="equipment" name="equipment" required>
+                <option value="" disabled selected>Select equipment</option>
+                <option>Dry van</option>
+                <option>Reefer</option>
+                <option>Flatbed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="weight">Weight (lb)</label>
+              <input id="weight" name="weight" type="number" min="1" step="any" placeholder="32000" required>
+            </div>
+            <div class="field">
+              <label for="market_index">Market index</label>
+              <input id="market_index" name="market_index" type="number" step="any" placeholder="Enter market index" required>
+            </div>
+            <div class="field wide">
+              <label for="quote_signal">Quote signal</label>
+              <input id="quote_signal" name="quote_signal" type="number" step="any" placeholder="Enter quote signal" required>
+              <span class="hint">Use the same units and definitions as the data used to train the model.</span>
+            </div>
+          </div>
+          <button id="submit-button" type="submit"><span>Get rate estimate</span><span aria-hidden="true">→</span></button>
+          <p class="message" id="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <aside class="card side" aria-live="polite">
+        <div class="result-label">PREDICTED RATE</div>
+        <div class="result-value" id="result">—</div>
+        <p class="result-copy" id="result-copy">Your estimate will appear here after you submit the shipment details.</p>
+        <div class="result-box">This estimate is generated by your freight rate model. Treat it as a planning reference and confirm the final rate with your team.</div>
+      </aside>
+    </div>
+    <footer>Freightwise · Freight rate prediction</footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("prediction-form");
+    const button = document.getElementById("submit-button");
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
+    const resultCopy = document.getElementById("result-copy");
+
+    // Date inputs default to today while remaining editable.
+    document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      message.classList.remove("success");
+      button.disabled = true;
+      button.querySelector("span").textContent = "Estimating…";
+
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+      for (const key of ["pickup_lat", "pickup_lon", "delivery_lat", "delivery_lon", "distance", "weight", "market_index", "quote_signal"]) {
+        payload[key] = Number(payload[key]);
+      }
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.detail || "The prediction request failed.");
+
+        const rate = Number(body.prediction);
+        if (!Number.isFinite(rate)) throw new Error("The API response did not contain a valid prediction.");
+        result.textContent = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(rate);
+        resultCopy.textContent = `${payload.pickup} to ${payload.delivery} · ${payload.distance.toLocaleString()} miles`;
+        message.textContent = "Estimate ready.";
+        message.classList.add("success");
+      } catch (error) {
+        message.textContent = error.message || "Could not reach the prediction service. Try again.";
+      } finally {
+        button.disabled = false;
+        button.querySelector("span").textContent = "Get rate estimate";
+      }
+    });
+  </script>
+</body>
+</html>

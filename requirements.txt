@@ -1,10 +1,10 @@
-fastapi
-uvicorn
-pandas
-scikit-learn
-huggingface_hub
-python-dotenv
-PyYAML
-dill
-catboost
+fastapi==0.166.0
+uvicorn==0.56.0
+pandas==2.3.3
+scikit-learn==1.10.0
+huggingface_hub==2.7.0
+python-dotenv==1.2.4
+PyYAML==6.0.4
+dill==0.4.1
+catboost==1.2.10
 -e .

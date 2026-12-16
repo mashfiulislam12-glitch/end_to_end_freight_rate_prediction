@@ -3,8 +3,8 @@ import sys
 import pandas as pd
 from src.exception import CustomException
 from src.logger import logging
-from src.constants import SQL_QUERY,TARGET_COLUMN
-from src.utils.sql_connection import read_database
+from src.constants import SQL_QUERY
+from src.configuration.sql_connection import read_database
 from src.entity.artifact_entity import DATA_INGESTION_ARTIFACT
 from src.entity.config_entity import DATA_INGESTION_CONFIG
 

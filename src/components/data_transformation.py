@@ -1,12 +1,13 @@
-import os
 import sys
+import numpy as np
 from src.entity.config_entity import *
 from src.entity.artifact_entity import *
 from src.exception import CustomException
 from src.logger import logging
 from src.utils.main_utils import *
 from src.constants import *
-from sklearn.preprocessing import OneHotEncoder,OrdinalEncoder,FunctionTransformer,StandardScaler
+from src.components.data_validation import DataValidation
+from sklearn.preprocessing import OneHotEncoder,OrdinalEncoder,StandardScaler
 from sklearn.impute import SimpleImputer
 from sklearn.compose import ColumnTransformer 
 from sklearn.pipeline import Pipeline
@@ -15,10 +16,12 @@ from sklearn.pipeline import Pipeline
 
 
 class DataTransformation:
-    def __init__(self,data_ingestion_artifact:DATA_INGESTION_ARTIFACT,
+    def __init__(self,data_validation_artifact:DATA_VALIDATION_ARTIFACT,
+                 data_ingestion_artifact:DATA_INGESTION_ARTIFACT,
                  data_transformation_config:DATA_TRANSFORMATION_CONFIG):
         self.data_transformation_config=data_transformation_config
         self.data_ingestion_artifact=data_ingestion_artifact
+        self.data_validation_artifact=data_validation_artifact
 
     def get_transformer_obj(self):
         try:
@@ -66,6 +69,9 @@ class DataTransformation:
             raise CustomException(e,sys)
     def initiate_data_transformation(self)->DATA_TRANSFORMATION_ARTIFACT:
         try:
+            
+            if not self.data_validation_artifact.validation_status:
+                raise CustomException(self.data_validation_artifact.message)
             train_data=read_csv_data(self.data_ingestion_artifact.
                                     train_file_path)
             test_data=read_csv_data(self.data_ingestion_artifact.
@@ -107,14 +113,23 @@ class DataTransformation:
 
         except Exception as e:
             raise CustomException(e,sys)
+        
 if __name__=='__main__':
-    ingestion_config=DATA_INGESTION_CONFIG()
-    ingestion_artifact=DATA_INGESTION_ARTIFACT(ingestion_config.train_data_file_path,
-                                               ingestion_config.test_data_file_path)
+    ingestion_config = DATA_INGESTION_CONFIG()
+    ingestion_artifact = DATA_INGESTION_ARTIFACT(
+        train_file_path=ingestion_config.train_data_file_path,
+        test_file_path=ingestion_config.test_data_file_path,
+    )
+    validation = DataValidation(
+        data_validation_config=DATA_VALIDATION_CONFIG(),
+        data_ingestion_artifact=ingestion_artifact,
+    )
+    validation_artifact = validation.initiate_data_validation()
+
     transform=DataTransformation(
+        data_validation_artifact=validation_artifact,
         data_ingestion_artifact=ingestion_artifact,
         data_transformation_config=DATA_TRANSFORMATION_CONFIG()
     )
 
-    transform.initiate_data_transformation()
-    
+    transform.initiate_data_transformation() 

@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 import pandas as pd
 from evidently import Report
 from evidently.presets import DataDriftPreset
@@ -64,6 +65,7 @@ class DataValidation:
             drift_status = n_drifted_features > 0.5
 
             logging.info(f"{n_drifted_features}/{n_features} drift detected.")
+
             return drift_status
         except Exception as e:
             raise CustomException(e,sys)
@@ -96,7 +98,8 @@ class DataValidation:
                     validation_error_msg += "Columns are missing in test dataframe."
     
                 validation_status = len(validation_error_msg) == 0
-    
+                drift_status = False
+
                 if validation_status:
                     drift_status = self.detect_dataset_drift(train_df, test_df)
                     if drift_status:
@@ -106,12 +109,14 @@ class DataValidation:
                         validation_error_msg = "Drift not detected"
                 else:
                     logging.info(f"Validation_error: {validation_error_msg}")
-    
+
+                validation_status = validation_status and not drift_status
                 data_validation_artifact = DATA_VALIDATION_ARTIFACT(
                     validation_status=validation_status,
                     message=validation_error_msg,
-                    drift_report_file_path=self.data_validation_config.drift_report_file_path
+                    drift_report_file_path=self.data_validation_config.drift_report_file_path,
                 )
+
     
                 logging.info(f"Data validation artifact: {data_validation_artifact}")
                 return data_validation_artifact

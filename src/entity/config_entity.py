@@ -1,5 +1,6 @@
 import os
 from dataclasses import dataclass
+from src.constants import *
 
 
 ARTIFACT_DIR='artifact'
@@ -16,6 +17,7 @@ class DATA_INGESTION_CONFIG:
 @dataclass
 class DATA_VALIDATION_CONFIG:
     data_validatoin_dir:str=os.path.join(ARTIFACT_DIR,'data_validation')
+    
     drift_report_file_path:str=os.path.join(data_validatoin_dir,'drift_report.yaml')
 
 
@@ -33,3 +35,16 @@ class MODEL_TRAINING_CONFIG:
     model_training_dir:str=os.path.join(ARTIFACT_DIR,'model_train')
     model_trainer_obj_file_path=os.path.join(model_training_dir,'model_trainer.pkl')
     model_metrics_file_path=os.path.join(model_training_dir,'model_metrics.json')
+
+@dataclass
+class MODEL_EVALUATION_CONFIG:
+    hf_repo_id:str=HF_REPO_ID
+    hf_model_file_name:str=HF_MODEL_FILENAME
+    evaluation_result_path:str=os.path.join(ARTIFACT_DIR,'model_evaluation','model_evaluation.json')
+
+@dataclass
+class MODEL_PUSHER_CONFIG:
+    hf_repo_id:str=HF_REPO_ID
+    hf_model_file_name:str=HF_MODEL_FILENAME
+    model_bundle_file_path:str=os.path.join(ARTIFACT_DIR,'model_pusher','model.pkl')
+    push_result_path:str=os.path.join(ARTIFACT_DIR,'model_pusher','push_result.json')

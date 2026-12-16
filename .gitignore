@@ -234,3 +234,5 @@ notebook/raw_data.csv
 notebook/catboost_info/learn_error.tsv
 
 notebook/catboost_info/time_left.tsv
+
+validation_data

@@ -1,0 +1,23 @@
+artifact_path: /Users/mdmashfiulislammahi/Freight_rate_prediction/mlruns/2/models/m-56abc42a8c7d4489b62fcebc11fa897b/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.13.6
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.10.0
+    skops_trusted_types: null
+mlflow_version: 3.18.1
+model_id: m-56abc42a8c7d4489b62fcebc11fa897b
+model_size_bytes: 7780
+model_uuid: m-56abc42a8c7d4489b62fcebc11fa897b
+prompts: null
+run_id: da19b77bcd5e4410a16cdf6869f02692
+utc_time_created: '2026-12-16 10:10:31.145664'

@@ -1,0 +1,22 @@
+artifact_path: /Users/mdmashfiulislammahi/Freight_rate_prediction/mlruns/2/models/m-2873327c197549c9b5203619553c7ac7/artifacts
+flavors:
+  catboost:
+    catboost_version: 1.2.10
+    code: null
+    data: model.cb
+    model_type: CatBoostRegressor
+    save_format: cbm
+  python_function:
+    data: model.cb
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.catboost
+    python_version: 3.13.6
+mlflow_version: 3.18.1
+model_id: m-2873327c197549c9b5203619553c7ac7
+model_size_bytes: 344632
+model_uuid: m-2873327c197549c9b5203619553c7ac7
+prompts: null
+run_id: 4c5672bd3a3342d89c16944097e15440
+utc_time_created: '2026-12-16 13:18:05.851835'

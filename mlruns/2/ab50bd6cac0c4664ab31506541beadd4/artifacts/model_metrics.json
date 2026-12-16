@@ -1,0 +1,12 @@
+{
+    "best_model_name": "catboost",
+    "best_train_rmse": 589.0390968057688,
+    "best_model_params": {
+        "depth": 6,
+        "iterations": 300,
+        "l2_leaf_reg": 5,
+        "learning_rate": 0.03
+    },
+    "test_rmse": 639.0077766907405,
+    "test_r2": 0.8244159928654
+}

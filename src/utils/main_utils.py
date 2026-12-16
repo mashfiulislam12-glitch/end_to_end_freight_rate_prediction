@@ -58,3 +58,10 @@ def read_numpy_file(file_path:str):
         raise CustomException(e,sys)
 
     
+def load_obj(file_path:str):
+    try:
+        with open(file_path,'rb') as file:
+            obj=dill.load(file)
+        return obj
+    except Exception as e:
+        raise CustomException(e,sys)

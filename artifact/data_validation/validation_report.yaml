@@ -1,0 +1,3 @@
+message: ('Drift not detected',)
+validation_status: !!python/tuple
+- true

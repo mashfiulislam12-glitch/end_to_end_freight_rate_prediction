@@ -1,0 +1,6 @@
+drift_report_file_path: !!python/tuple
+- artifact/data_validation/drift_report.yaml
+message: !!python/tuple
+- Drift not detected
+validation_status: !!python/tuple
+- true

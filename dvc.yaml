@@ -1,12 +1,10 @@
 stages:
   data_ingestion:
     cmd: python3 src/components/data_ingestion.py
-
     deps:
       - src/components/data_ingestion.py
       - src/entity/config_entity.py
-      - src/utils/sql_connection.py
-
+      - src/configuration/sql_connection.py
     outs:
       - artifact/data_ingestion/feature_store/data.csv
       - artifact/data_ingestion/ingested/train_data.csv
@@ -14,7 +12,6 @@ stages:
 
   data_validation:
     cmd: python3 src/components/data_validation.py
-
     deps:
       - src/components/data_validation.py
       - config/schema.yaml
@@ -24,43 +21,77 @@ stages:
       - src/entity/config_entity.py
       - src/constants/__init__.py
       - src/utils/main_utils.py
-
     outs:
-     - artifact/data_validation/drift_report.yaml
+      - artifact/data_validation/drift_report.yaml
 
   data_transformation:
     cmd: python3 src/components/data_transformation.py
-
     deps:
-     - src/components/data_transformation.py
-     - artifact/data_ingestion/ingested/train_data.csv
-     - artifact/data_ingestion/ingested/test_data.csv
-     - artifact/data_validation/drift_report.yaml
-     - src/components/data_validation.py
-     - src/entity/artifact_entity.py
-     - src/entity/config_entity.py
-     - src/constants/__init__.py
-     - src/utils/main_utils.py
-     - config/schema.yaml
-      
+      - src/components/data_transformation.py
+      - artifact/data_ingestion/ingested/train_data.csv
+      - artifact/data_ingestion/ingested/test_data.csv
+      - artifact/data_validation/drift_report.yaml
+      - src/components/data_validation.py
+      - src/entity/artifact_entity.py
+      - src/entity/config_entity.py
+      - src/constants/__init__.py
+      - src/utils/main_utils.py
+      - config/schema.yaml
     outs:
-     - artifact/data_transformation/transformer/transformer.pkl:
-            cache: false
-     - artifact/data_transformation/transformed_data/trans_train.npy
-     - artifact/data_transformation/transformed_data/trans_test.npy
+      - artifact/data_transformation/transformer/transformer.pkl:
+             cache: false
+      - artifact/data_transformation/transformed_data/trans_train.npy
+      - artifact/data_transformation/transformed_data/trans_test.npy
 
   model_trainer:
     cmd: python3 src/components/model_trainer.py
-
     deps:
-     - src/components/model_trainer.py
-     - src/entity/artifact_entity.py
-     - src/entity/config_entity.py
-     - src/constants/__init__.py
-     - src/utils/main_utils.py
-     - artifact/data_transformation/transformed_data/trans_train.npy
-     - artifact/data_transformation/transformed_data/trans_test.npy
-
+      - src/components/model_trainer.py
+      - src/entity/artifact_entity.py
+      - src/entity/config_entity.py
+      - src/constants/__init__.py
+      - src/utils/main_utils.py
+      - artifact/data_transformation/transformed_data/trans_train.npy
+      - artifact/data_transformation/transformed_data/trans_test.npy
     outs:
-     - artifact/model_train/model_trainer.pkl
-     - artifact/model_train/model_metrics.json
+      - artifact/model_train/model_trainer.pkl:
+          cache: false
+      - artifact/model_train/model_metrics.json:
+          cache: false
+
+  model_evaluation:
+    cmd: python3 src/components/model_evaluation.py
+    deps:
+      - src/components/model_evaluation.py
+      - src/configuration/hf_connection.py
+      - src/entity/artifact_entity.py
+      - src/entity/config_entity.py
+      - src/constants/__init__.py
+      - src/utils/main_utils.py
+      - src/exception/__init__.py
+      - src/logger/__init__.py
+      - requirements.txt
+      - artifact/data_ingestion/ingested/test_data.csv
+      - artifact/data_transformation/transformer/transformer.pkl
+      - artifact/model_train/model_trainer.pkl
+    always_changed: true
+    outs:
+      - artifact/model_evaluation/model_evaluation.json
+
+  model_pusher:
+    cmd: python3 src/components/model_pusher.py
+    deps:
+      - src/components/model_pusher.py
+      - src/entity/artifact_entity.py
+      - src/entity/config_entity.py
+      - src/constants/__init__.py
+      - src/utils/main_utils.py
+      - src/exception/__init__.py
+      - src/logger/__init__.py
+      - requirements.txt
+      - artifact/model_evaluation/model_evaluation.json
+      - artifact/data_transformation/transformer/transformer.pkl
+      - artifact/model_train/model_trainer.pkl
+    outs:
+      - artifact/model_pusher/push_result.json:
+          cache: false

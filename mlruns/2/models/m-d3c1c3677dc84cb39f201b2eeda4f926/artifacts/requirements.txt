@@ -1,0 +1,6 @@
+mlflow==3.18.1
+catboost==1.2.10
+ipython==9.19.1
+numpy==2.5.5
+pandas==2.3.3
+scipy==1.18.1

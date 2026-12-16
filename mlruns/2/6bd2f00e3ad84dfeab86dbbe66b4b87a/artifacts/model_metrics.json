@@ -1,0 +1,10 @@
+{
+    "best_model_name": "linear_regression",
+    "best_train_rmse": 594.7601817440288,
+    "best_model_params": {
+        "fit_intercept": true,
+        "positive": false
+    },
+    "test_rmse": 650.4186490436798,
+    "test_r2": 0.8180891349309855
+}
